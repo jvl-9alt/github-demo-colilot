@@ -126,4 +126,145 @@ test.describe('Game Listing and Navigation', () => {
     // We expect the page to not crash and still have a valid title
     await expect(page).toHaveTitle(/Game Details - Tailspin Toys/);
   });
+
+  test('should display category and publisher filters', async ({ page }) => {
+    await page.goto('/');
+    
+    // Wait for games to load
+    const gamesGrid = page.getByTestId('games-grid');
+    await expect(gamesGrid).toBeVisible();
+    
+    // Check that filter dropdowns are present
+    const categoryFilter = page.getByTestId('category-filter');
+    const publisherFilter = page.getByTestId('publisher-filter');
+    
+    await expect(categoryFilter).toBeVisible();
+    await expect(publisherFilter).toBeVisible();
+    
+    // Verify filters have options
+    expect(await categoryFilter.locator('option').count()).toBeGreaterThan(1);
+    expect(await publisherFilter.locator('option').count()).toBeGreaterThan(1);
+  });
+
+  test('should filter games by category', async ({ page }) => {
+    await page.goto('/');
+    
+    // Wait for games to load
+    const gamesGrid = page.getByTestId('games-grid');
+    await expect(gamesGrid).toBeVisible();
+    
+    // Get initial game count
+    const initialCount = await page.getByTestId('game-card').count();
+    expect(initialCount).toBeGreaterThan(0);
+    
+    // Select a category (not "All Categories")
+    const categoryFilter = page.getByTestId('category-filter');
+    await categoryFilter.selectOption({ index: 1 });
+    
+    // Wait for the games to update
+    await page.waitForTimeout(500);
+    
+    // Get filtered game count
+    const filteredCount = await page.getByTestId('game-card').count();
+    
+    // Verify games are displayed after filtering
+    expect(filteredCount).toBeGreaterThan(0);
+    
+    // Verify clear filters button appears
+    const clearButton = page.getByTestId('clear-filters');
+    await expect(clearButton).toBeVisible();
+  });
+
+  test('should filter games by publisher', async ({ page }) => {
+    await page.goto('/');
+    
+    // Wait for games to load
+    const gamesGrid = page.getByTestId('games-grid');
+    await expect(gamesGrid).toBeVisible();
+    
+    // Get initial game count
+    const initialCount = await page.getByTestId('game-card').count();
+    expect(initialCount).toBeGreaterThan(0);
+    
+    // Select a publisher (not "All Publishers")
+    const publisherFilter = page.getByTestId('publisher-filter');
+    await publisherFilter.selectOption({ index: 1 });
+    
+    // Wait for the games to update
+    await page.waitForTimeout(500);
+    
+    // Get filtered game count
+    const filteredCount = await page.getByTestId('game-card').count();
+    
+    // Verify games are displayed after filtering
+    expect(filteredCount).toBeGreaterThan(0);
+    
+    // Verify clear filters button appears
+    const clearButton = page.getByTestId('clear-filters');
+    await expect(clearButton).toBeVisible();
+  });
+
+  test('should clear filters when clicking clear button', async ({ page }) => {
+    await page.goto('/');
+    
+    // Wait for games to load
+    const gamesGrid = page.getByTestId('games-grid');
+    await expect(gamesGrid).toBeVisible();
+    
+    // Get initial game count
+    const initialCount = await page.getByTestId('game-card').count();
+    
+    // Apply a category filter
+    const categoryFilter = page.getByTestId('category-filter');
+    await categoryFilter.selectOption({ index: 1 });
+    
+    // Wait for filtering
+    await page.waitForTimeout(500);
+    
+    // Click clear filters
+    const clearButton = page.getByTestId('clear-filters');
+    await expect(clearButton).toBeVisible();
+    await clearButton.click();
+    
+    // Wait for games to reload
+    await page.waitForTimeout(500);
+    
+    // Verify we're back to the initial count
+    const finalCount = await page.getByTestId('game-card').count();
+    expect(finalCount).toBe(initialCount);
+    
+    // Verify clear button is no longer visible
+    await expect(clearButton).not.toBeVisible();
+  });
+
+  test('should preserve filters in URL parameters', async ({ page }) => {
+    await page.goto('/');
+    
+    // Wait for games to load
+    const gamesGrid = page.getByTestId('games-grid');
+    await expect(gamesGrid).toBeVisible();
+    
+    // Select a category
+    const categoryFilter = page.getByTestId('category-filter');
+    const categoryValue = await categoryFilter.locator('option').nth(1).getAttribute('value');
+    await categoryFilter.selectOption({ index: 1 });
+    
+    // Wait for URL to update
+    await page.waitForTimeout(500);
+    
+    // Verify URL contains category parameter
+    expect(page.url()).toContain(`category=${categoryValue}`);
+    
+    // Select a publisher
+    const publisherFilter = page.getByTestId('publisher-filter');
+    const publisherValue = await publisherFilter.locator('option').nth(1).getAttribute('value');
+    await publisherFilter.selectOption({ index: 1 });
+    
+    // Wait for URL to update
+    await page.waitForTimeout(500);
+    
+    // Verify URL contains both parameters
+    expect(page.url()).toContain(`category=${categoryValue}`);
+    expect(page.url()).toContain(`publisher=${publisherValue}`);
+  });
 });

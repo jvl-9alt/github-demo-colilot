@@ -1,4 +1,4 @@
-from flask import jsonify, Response, Blueprint
+from flask import jsonify, Response, Blueprint, request
 from models import db, Game, Publisher, Category
 from sqlalchemy.orm import Query
 
@@ -18,8 +18,31 @@ def get_games_base_query() -> Query:
 
 @games_bp.route('/api/games', methods=['GET'])
 def get_games() -> Response:
-    # Use the base query for all games
-    games_query = get_games_base_query().all()
+    """
+    Retrieve all games with optional filtering by category and publisher.
+    
+    Query Parameters:
+        category_id (int): Filter games by category ID
+        publisher_id (int): Filter games by publisher ID
+    
+    Returns:
+        Response: JSON response containing a list of games
+    """
+    # Start with the base query
+    games_query = get_games_base_query()
+    
+    # Apply filters based on query parameters
+    category_id = request.args.get('category_id', type=int)
+    publisher_id = request.args.get('publisher_id', type=int)
+    
+    if category_id is not None:
+        games_query = games_query.filter(Game.category_id == category_id)
+    
+    if publisher_id is not None:
+        games_query = games_query.filter(Game.publisher_id == publisher_id)
+    
+    # Execute the query
+    games_query = games_query.all()
     
     # Convert the results using the model's to_dict method
     games_list = [game.to_dict() for game in games_query]
@@ -28,6 +51,15 @@ def get_games() -> Response:
 
 @games_bp.route('/api/games/<int:id>', methods=['GET'])
 def get_game(id: int) -> tuple[Response, int] | Response:
+    """
+    Retrieve a specific game by ID.
+    
+    Args:
+        id (int): The game ID
+    
+    Returns:
+        Response: JSON response containing the game details or 404 error
+    """
     # Use the base query and add filter for specific game
     game_query = get_games_base_query().filter(Game.id == id).first()
     
@@ -39,3 +71,19 @@ def get_game(id: int) -> tuple[Response, int] | Response:
     game = game_query.to_dict()
     
     return jsonify(game)
+
+@games_bp.route('/api/categories', methods=['GET'])
+def get_categories() -> Response:
+    """
+    Retrieve all categories with their id and name.
+    
+    Returns:
+        Response: JSON response containing a list of categories with id and name fields
+    """
+    # Query all categories
+    categories_query = db.session.query(Category).all()
+    
+    # Convert the results to dict with only id and name
+    categories_list = [{'id': category.id, 'name': category.name} for category in categories_query]
+    
+    return jsonify(categories_list)

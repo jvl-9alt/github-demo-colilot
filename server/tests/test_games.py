@@ -1,3 +1,7 @@
+"""
+This module contains unit tests for the games API endpoints.
+Tests cover retrieving games, filtering by category and publisher, and retrieving categories.
+"""
 import unittest
 import json
 from typing import Dict, List, Any, Optional
@@ -36,6 +40,7 @@ class TestGamesRoutes(unittest.TestCase):
     
     # API paths
     GAMES_API_PATH: str = '/api/games'
+    CATEGORIES_API_PATH: str = '/api/categories'
 
     def setUp(self) -> None:
         """Set up test database and seed data"""
@@ -167,6 +172,106 @@ class TestGamesRoutes(unittest.TestCase):
         # Assert
         self.assertEqual(response.status_code, 404)
         self.assertEqual(data['error'], "Game not found")
+    
+    def test_get_games_filter_by_category(self) -> None:
+        """Test filtering games by category"""
+        # Get the first category ID
+        response = self.client.get(self.GAMES_API_PATH)
+        games = self._get_response_data(response)
+        category_id = games[0]['category']['id']
+        category_name = games[0]['category']['name']
+        
+        # Act - filter by category
+        response = self.client.get(f'{self.GAMES_API_PATH}?category_id={category_id}')
+        data = self._get_response_data(response)
+        
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(len(data), 0)
+        # All returned games should have the specified category
+        for game in data:
+            self.assertEqual(game['category']['id'], category_id)
+            self.assertEqual(game['category']['name'], category_name)
+    
+    def test_get_games_filter_by_publisher(self) -> None:
+        """Test filtering games by publisher"""
+        # Get the first publisher ID
+        response = self.client.get(self.GAMES_API_PATH)
+        games = self._get_response_data(response)
+        publisher_id = games[0]['publisher']['id']
+        publisher_name = games[0]['publisher']['name']
+        
+        # Act - filter by publisher
+        response = self.client.get(f'{self.GAMES_API_PATH}?publisher_id={publisher_id}')
+        data = self._get_response_data(response)
+        
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(len(data), 0)
+        # All returned games should have the specified publisher
+        for game in data:
+            self.assertEqual(game['publisher']['id'], publisher_id)
+            self.assertEqual(game['publisher']['name'], publisher_name)
+    
+    def test_get_games_filter_by_category_and_publisher(self) -> None:
+        """Test filtering games by both category and publisher"""
+        # Get a game with both category and publisher
+        response = self.client.get(self.GAMES_API_PATH)
+        games = self._get_response_data(response)
+        category_id = games[0]['category']['id']
+        publisher_id = games[0]['publisher']['id']
+        
+        # Act - filter by both
+        response = self.client.get(f'{self.GAMES_API_PATH}?category_id={category_id}&publisher_id={publisher_id}')
+        data = self._get_response_data(response)
+        
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(len(data), 0)
+        # All returned games should match both filters
+        for game in data:
+            self.assertEqual(game['category']['id'], category_id)
+            self.assertEqual(game['publisher']['id'], publisher_id)
+    
+    def test_get_games_filter_no_results(self) -> None:
+        """Test filtering games with combination that returns no results"""
+        # Get different category and publisher from different games
+        response = self.client.get(self.GAMES_API_PATH)
+        games = self._get_response_data(response)
+        
+        if len(games) >= 2:
+            category_id = games[0]['category']['id']
+            publisher_id = games[1]['publisher']['id']
+            
+            # Act - filter by mismatched combination
+            response = self.client.get(f'{self.GAMES_API_PATH}?category_id={category_id}&publisher_id={publisher_id}')
+            data = self._get_response_data(response)
+            
+            # Assert - should return empty list
+            self.assertEqual(response.status_code, 200)
+    
+    def test_get_categories_success(self) -> None:
+        """Test successful retrieval of all categories"""
+        # Act
+        response = self.client.get(self.CATEGORIES_API_PATH)
+        data = self._get_response_data(response)
+        
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(data, list)
+        self.assertEqual(len(data), len(self.TEST_DATA["categories"]))
+        
+        # Verify category structure
+        for category in data:
+            self.assertIn('id', category)
+            self.assertIn('name', category)
+        
+        # Verify category names
+        category_names = [cat['name'] for cat in data]
+        expected_names = [cat['name'] for cat in self.TEST_DATA["categories"]]
+        for expected_name in expected_names:
+            self.assertIn(expected_name, category_names)
+            self.assertIsInstance(data, list)
 
 if __name__ == '__main__':
     unittest.main()

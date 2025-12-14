@@ -18,11 +18,43 @@ A script file has been created to launch the site. You can run it by:
 
 Then navigate to the [website](http://localhost:4321) to see the site!
 
-## License 
+## API Endpoints
+
+The Flask backend provides the following REST API endpoints:
+
+### Games
+
+- `GET /api/games` - Returns all games with their details
+  - Query Parameters:
+    - `category_id` (optional) - Filter games by category ID
+    - `publisher_id` (optional) - Filter games by publisher ID
+  - Example: `/api/games?category_id=1&publisher_id=2`
+- `GET /api/games/{id}` - Returns a specific game by ID
+
+### Categories
+
+- `GET /api/categories` - Returns all categories with their id and name
+
+### Publishers
+
+- `GET /api/publishers` - Returns all publishers with their id and name
+
+## Features
+
+### Game Filtering
+
+The game catalog supports filtering by category and publisher:
+- Select a category from the dropdown to view games in that category
+- Select a publisher from the dropdown to view games from that publisher
+- Use both filters together to narrow down results
+- Click "Clear Filters" to reset and view all games
+- Filter selections are preserved in the URL for easy sharing
+
+## License
 
 This project is licensed under the terms of the MIT open source license. Please refer to the [LICENSE](./LICENSE) for the full terms.
 
-## Maintainers 
+## Maintainers
 
 You can find the list of maintainers in [CODEOWNERS](./.github/CODEOWNERS).
 
