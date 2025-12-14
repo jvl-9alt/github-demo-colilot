@@ -1,28 +1,31 @@
-# github-demo-colilot
+# Tailspin Toys
 
-A demonstration project for GitHub Copilot functionality.
+This repository contains the project for a 1 hour guided workshop to explore GitHub Copilot Agent Mode and related features in Visual Studio Code. The project is a website for a fictional game crowd-funding company, with a [Flask](https://flask.palletsprojects.com/en/stable/) backend using [SQLAlchemy](https://www.sqlalchemy.org/) and [Astro](https://astro.build/) frontend using [Svelte](https://svelte.dev/) for dynamic pages.
 
-## Description
+## Start the workshop
 
-This repository serves as a demo project to showcase various GitHub Copilot features and capabilities.
+**To begin the workshop, start at [docs/README.md](./docs/README.md)**
 
-## Getting Started
+Or, if just want to run the app...
 
-Clone this repository to get started:
+## Launch the site
+
+A script file has been created to launch the site. You can run it by:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/github-demo-colilot.git
-cd github-demo-colilot
+./scripts/start-app.sh
 ```
 
-## Usage
+Then navigate to the [website](http://localhost:4321) to see the site!
 
-This is a demo project. Add your own code and documentation as needed.
+## License 
 
-## Contributing
+This project is licensed under the terms of the MIT open source license. Please refer to the [LICENSE](./LICENSE) for the full terms.
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+## Maintainers 
 
-## License
+You can find the list of maintainers in [CODEOWNERS](./.github/CODEOWNERS).
 
-This project is open source and available under the [MIT License](LICENSE).
+## Support
+
+This project is provided as-is, and may be updated over time. If you have questions, please open an issue.
